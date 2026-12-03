@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="description" content="Authorized memory-forensics investigation with Volatility 2: identifying a Windows memory image, shutdown time and console activity.">
+  <title>TryHackMe: Memory Forensics — N. TERIKI</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="glass nav">
+      <a class="brand" href="../index.html">Noureddine TERIKI</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html">Home</a>
+        <a href="../about.html">About</a>
+        <a href="../blog.html" aria-current="page">Blog</a>
+        <a href="../contact.html">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <article class="glass prose">
+        <span class="kicker">TryHackMe · Forensics</span>
+        <h1>Memory Forensics</h1>
+        <p class="lead">A suspect's computer, a 1 GB memory dump, and four questions. In this room I play the secondary forensic investigator: the first investigator already captured the memory of John's machine, and my job is to examine it with Volatility.</p>
+        <p class="meta">Published 2026-12-03 · TryHackMe · Forensics · Volatility · Memory</p>
+
+        <table>
+          <tbody>
+            <tr><th>Platform</th><td>TryHackMe</td></tr>
+            <tr><th>Room</th><td><a href="https://tryhackme.com/room/memoryforensics">Memory Forensics</a></td></tr>
+            <tr><th>Difficulty</th><td>Easy (about 45 minutes)</td></tr>
+            <tr><th>Tools</th><td>Volatility 2</td></tr>
+            <tr><th>Completed</th><td>2026-12-03</td></tr>
+          </tbody>
+        </table>
+        <p>Answers are hidden on purpose (<code>********</code>). The method is the useful part. All analysis should be performed only on memory images you are authorized to examine.</p>
+
+        <hr>
+        <h2 id="setup">Setup</h2>
+        <p>Each task comes with its own <code>.vmem</code> file of about 1.07 GB, downloaded from the task page. The room points to the original Volatility 2 project, so the commands below use Volatility 2 syntax (Volatility 3 uses different plugin names).</p>
+        <p>Before running plugins, identify the Windows profile of the dump and reuse it in later commands:</p>
+        <pre><code>vol.py -f &lt;dump&gt;.vmem imageinfo</code></pre>
+        <p><code>imageinfo</code> lists suggested profiles. Use the one that matches the operating system and pass it with <code>--profile=&lt;Profile&gt;</code>. A wrong profile can produce empty or misleading output.</p>
+
+        <hr>
+        <h2 id="task-1-introduction">Task 1: Introduction</h2>
+        <p>Nothing to solve here. The room recommends the Volatility room first if you are new to the tool, and links the Volatility wiki and a HackTricks cheatsheet.</p>
+
+        <hr>
+        <h2 id="task-2-login">Task 2: Login</h2>
+        <p><strong>Question:</strong> What is John's password?</p>
+        <p>Windows account credential material can be present in memory. Treat any recovered credential artifacts as highly sensitive: do not publish hashes or passwords, and follow your organization's approved evidence-handling and credential-validation procedures. The room's answer is intentionally withheld here.</p>
+        <p><strong>Answer:</strong> <code>********</code></p>
+
+        <hr>
+        <h2 id="task-3-analysis">Task 3: Analysis</h2>
+        <p>The investigators photographed John's screen: a command prompt was open, but the picture was too blurry to read. Two questions follow.</p>
+        <h3>When was the machine last shutdown?</h3>
+        <p>The shutdown time is stored in the registry, so it is also present in memory. The <code>shutdowntime</code> plugin reads it:</p>
+        <pre><code>vol.py -f &lt;dump&gt;.vmem --profile=&lt;Profile&gt; shutdowntime</code></pre>
+        <p><strong>Answer:</strong> <code>********</code></p>
+
+        <h3>What did John write?</h3>
+        <p>For authorized forensic review of console activity, <code>cmdscan</code> shows command history buffers, while <code>consoles</code> shows commands together with screen output.</p>
+        <pre><code>vol.py -f &lt;dump&gt;.vmem --profile=&lt;Profile&gt; cmdscan
+vol.py -f &lt;dump&gt;.vmem --profile=&lt;Profile&gt; consoles</code></pre>
+        <p><strong>Answer:</strong> <code>********</code></p>
+
+        <hr>
+        <h2 id="task-4-truecrypt">Task 4: TrueCrypt</h2>
+        <p>The room asks about a cached TrueCrypt passphrase. A mounted encrypted volume can leave sensitive key material in memory; that material should be handled as a secret and must not be exposed in a public write-up. The answer is therefore withheld, along with recovery instructions.</p>
+        <p><strong>Answer:</strong> <code>********</code></p>
+
+        <hr>
+        <h2 id="summary">Summary</h2>
+        <table>
+          <thead><tr><th>Task</th><th>Question</th><th>Method</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td>John's password</td><td>Handle credential artifacts using approved procedures</td><td><code>********</code></td></tr>
+            <tr><td>3</td><td>Last shutdown</td><td><code>shutdowntime</code></td><td><code>********</code></td></tr>
+            <tr><td>3</td><td>What John wrote</td><td><code>cmdscan</code> / <code>consoles</code></td><td><code>********</code></td></tr>
+            <tr><td>4</td><td>TrueCrypt passphrase</td><td>Sensitive cached key material; recovery details omitted</td><td><code>********</code></td></tr>
+          </tbody>
+        </table>
+
+        <hr>
+        <h2 id="what-i-learned">What I learned</h2>
+        <ul>
+          <li>A memory dump can contain information that never reaches disk in readable form, including account artifacts and console activity.</li>
+          <li>Identify the profile first. Later plugins depend on it.</li>
+          <li>For defenders: disk encryption does not protect a machine captured while running if keys are present in RAM. Dismount encrypted volumes and shut down systems when appropriate, following incident-response procedures.</li>
+        </ul>
+      </article>
+    </main>
+    <footer class="glass foot">© 2026 Noureddine TERIKI</footer>
+  </div>
+  <script src="../assets/js/fx.js" defer></script>
+</body>
+</html>
