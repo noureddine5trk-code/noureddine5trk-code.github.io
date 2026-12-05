@@ -1,6 +1,6 @@
 /* Wiki theme — dark notes, left sidebar on desktop, reading first. Static CSS, no external requests (GitHub Pages friendly).
    Same class names as the Aurora theme, so the HTML does not change. Old variable names are kept (--cy = accent, --vi = accent hover). */
-:root{--bg0:#1f1f1f;--bg1:#171717;--ink:#e6e6e6;--muted:#9a9a9a;--cy:#e5734f;--vi:#f0a58c;--bl:#7f8fa6;--pk:#f0b49f;--glass:#242424;--line:#333;--side:248px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{--bg0:#1f1f1f;--bg1:#171717;--ink:#e6e6e6;--muted:#9a9a9a;--cy:#e5734f;--vi:#f0a58c;--bl:#7f8fa6;--pk:#f0b49f;--glass:#242424;--line:#333;--side:220px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html{color-scheme:dark;scroll-behavior:smooth}
 body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg0)}
@@ -79,8 +79,24 @@ hr{height:1px;margin:1.6em 0;border:0;background:var(--line)}
 .nav nav{flex-direction:column;flex-wrap:nowrap;gap:0}
 .nav nav a{padding:7px 22px;border-radius:0;font-size:.93rem}
 .nav nav a:hover,.nav nav a[aria-current]{background:#222}
-.wrap{max-width:none;margin:0;padding:32px 40px 56px calc(var(--side) + 40px)}
-.wrap>*:not(.nav){max-width:940px;margin-left:auto;margin-right:auto}
+.wrap {
+  max-width:none;
+  margin:0;
+  padding:32px 36px 56px calc(var(--side) + 32px);
+}
+
+.wrap>*:not(.nav) {
+  max-width:1000px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+/* Le texte de l’article reste lisible et centré */
+.prose {
+  max-width:820px;
+  margin:0 auto;
+  padding:clamp(20px,4vw,40px);
+}
 }
 @media(max-width:820px){.bento>*{grid-column:1/-1}.about{flex-direction:column;text-align:center}.photo{max-height:380px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
